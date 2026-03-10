@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <title>Staff Ops | TurnGoods</title>
+    <style>
+        body { background: #020617; color: #f8fafc; }
+        .card-staff { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 2.5rem; transition: transform 0.3s ease; }
+        .card-staff:hover { transform: translateY(-5px); border-color: rgba(99, 102, 241, 0.3); }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="flex justify-between items-end mb-12">
+            <div>
+                <h1 class="text-2xl font-black uppercase tracking-tighter">Operational <span class="text-indigo-500">Staff</span></h1>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">Verifikasi Foto & Approval Barang</p>
+            </div>
+            <a href="/logout" class="text-[10px] font-black text-red-500 uppercase border-b-2 border-red-500/20 pb-1">Logout Account</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <% if (returns.length > 0) { %>
+                <% returns.forEach(item => { %>
+                    <div class="card-staff p-6 shadow-2xl overflow-hidden relative">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-[10px] font-black text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full"><%= item.rma_id %></span>
+                        </div>
+
+                        <div class="mb-6 rounded-3xl overflow-hidden bg-black h-48 group relative cursor-pointer" onclick="viewPhoto('/uploads/<%= item.product_image %>')">
+                            <img src="/uploads/<%= item.product_image %>" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity">
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all bg-indigo-600/20 font-black text-[10px] uppercase">Klik Untuk Perbesar</div>
+                        </div>
+
+                        <h3 class="text-xl font-black text-white mb-1"><%= item.product_id %></h3>
+                        <p class="text-[10px] text-slate-500 font-bold mb-6 italic"><i class="fas fa-map-marker-alt mr-2 text-red-500"></i><%= item.pickup_address %></p>
+
+                        <div class="flex gap-3">
+                            <form action="/admin/update-status" method="POST" class="flex-1">
+                                <input type="hidden" name="rma_id" value="<%= item.rma_id %>">
+                                <input type="hidden" name="status" value="APPROVED">
+                                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-white py-4 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-emerald-500/10 transition-all">Setujui</button>
+                            </form>
+                            <form action="/admin/update-status" method="POST" class="flex-1">
+                                <input type="hidden" name="rma_id" value="<%= item.rma_id %>">
+                                <input type="hidden" name="status" value="REJECTED">
+                                <button type="submit" class="w-full bg-slate-800 hover:bg-red-600 text-slate-400 hover:text-white py-4 rounded-2xl font-black text-[10px] uppercase transition-all">Tolak</button>
+                            </form>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="col-span-full text-center py-32 opacity-20">
+                    <i class="fas fa-check-double text-6xl mb-4"></i>
+                    <p class="text-xs font-black uppercase tracking-[0.5em]">Antrian Bersih, Tidak Ada Tugas</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        function viewPhoto(src) {
+            Swal.fire({
+                imageUrl: src,
+                imageAlt: 'Verifikasi Barang',
+                background: '#020617',
+                showConfirmButton: false,
+                showCloseButton: true,
+                customClass: { popup: 'rounded-[2rem]' }
+            });
+        }
+    </script>
+</body>
+</html>

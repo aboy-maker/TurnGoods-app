@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Admin Monitor | TurnGoods</title>
+    <style>
+        body { background: #020617; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-card { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); }
+        .status-badge { font-size: 9px; font-weight: 900; letter-spacing: 0.1em; padding: 4px 12px; border-radius: 99px; text-transform: uppercase; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+            <div>
+                <h1 class="text-3xl font-black tracking-tighter uppercase italic">Control <span class="text-indigo-500">Center</span></h1>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.4em]">Monitoring Kinerja Staff & Kurir</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden md:block">
+                    <p class="text-xs font-black uppercase"><%= user.full_name %></p>
+                    <p class="text-[9px] text-indigo-400 font-bold tracking-widest uppercase">System Administrator</p>
+                </div>
+                <a href="/logout" class="bg-red-500/10 text-red-500 border border-red-500/20 px-6 py-2 rounded-2xl text-[10px] font-black uppercase hover:bg-red-500 hover:text-white transition-all">Logout</a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 text-center">
+            <div class="glass-card p-6 rounded-[2.5rem]">
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Total Retur</p>
+                <h3 class="text-4xl font-black text-white"><%= returns.length %></h3>
+            </div>
+            <div class="glass-card p-6 rounded-[2.5rem] border-b-4 border-emerald-500">
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Selesai (Arrived)</p>
+                <h3 class="text-4xl font-black text-emerald-400"><%= returns.filter(r => r.status === 'ARRIVED').length %></h3>
+            </div>
+            <div class="glass-card p-6 rounded-[2.5rem] border-b-4 border-amber-500">
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Dalam Proses</p>
+                <h3 class="text-4xl font-black text-amber-500"><%= returns.filter(r => r.status !== 'ARRIVED' && r.status !== 'REJECTED').length %></h3>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-[3rem] overflow-hidden shadow-2xl">
+            <div class="p-8 border-b border-white/5 flex justify-between items-center">
+                <h2 class="text-sm font-black uppercase tracking-widest text-indigo-400"><i class="fas fa-chart-line mr-2"></i> Log Performa Logistik</h2>
+                <button onclick="window.location.reload()" class="text-slate-500 hover:text-white transition-colors"><i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-950/50 text-[10px] uppercase font-black text-slate-500 tracking-widest">
+                        <tr>
+                            <th class="p-6">Produk & ID RMA</th>
+                            <th class="p-6">Logistik Status</th>
+                            <th class="p-6">Monitoring Durasi</th>
+                            <th class="p-6 text-right">Update Terakhir</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs font-bold">
+                        <% returns.forEach(item => { %>
+                            <tr class="border-b border-white/5 hover:bg-white/5 transition-all">
+                                <td class="p-6">
+                                    <p class="text-white uppercase"><%= item.product_id %></p>
+                                    <p class="text-[9px] text-slate-500 font-black"><%= item.rma_id %></p>
+                                </td>
+                                <td class="p-6">
+                                    <span class="status-badge <%= item.status === 'ARRIVED' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500' %>">
+                                        <%= item.status %>
+                                    </span>
+                                </td>
+                                <td class="p-6">
+                                    <% if (item.duration) { %>
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                                            <span class="text-white text-sm"><%= item.duration %></span>
+                                        </div>
+                                    <% } else { %>
+                                        <span class="text-slate-600 italic">-- : --</span>
+                                    <% } %>
+                                </td>
+                                <td class="p-6 text-right text-slate-500 font-medium">
+                                    <%= item.updated_at.toLocaleString('id-ID') %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Login | TurnGoods Logistics</title>
+</head>
+<body class="bg-cover bg-center min-h-screen flex items-center justify-center" style="background-image: url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80&w=2000');">
+    <div class="absolute inset-0 bg-indigo-900/40 backdrop-blur-sm"></div>
+    
+    <div class="relative bg-white/95 p-10 rounded-[40px] shadow-2xl w-[450px]">
+        
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-black text-indigo-900 uppercase tracking-tighter">TurnGoods</h2>
+            <p class="text-slate-500 font-medium">Sistem Management Retur Terpadu</p>
+        </div>
+
+        <form action="/login" method="POST" class="space-y-5">
+            <div>
+                <label class="text-xs font-bold text-slate-400 uppercase ml-1">Peran Akses</label>
+                <select name="role" class="w-full p-4 border-2 border-slate-100 rounded-2xl outline-none focus:border-indigo-500 transition bg-white text-slate-700 font-bold">
+                    <option value="customer">📦 Customer</option>
+                    <option value="kurir">🚚 Kurir (Penjemputan)</option>
+                    <option value="staff">🏬 Staff Gudang</option>
+                    <option value="admin">🔑 Manager (Admin)</option>
+                </select>
+            </div>
+            
+            <input type="text" name="username" placeholder="Username" class="w-full p-4 border-2 border-slate-100 rounded-2xl outline-none focus:border-indigo-500 transition" required>
+            <input type="password" name="password" placeholder="Password" class="w-full p-4 border-2 border-slate-100 rounded-2xl outline-none focus:border-indigo-500 transition" required>
+            
+            <button class="w-full bg-indigo-600 text-white font-black py-4 rounded-2xl hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all active:scale-95 uppercase tracking-widest">
+                Masuk ke Sistem
+            </button>
+        </form>
+
+        <p class="mt-8 text-center text-sm text-slate-400">
+            Belum punya akun? <a href="/register" class="text-indigo-600 font-bold hover:underline">Daftar Customer</a>
+        </p>
+    </div>
+</body>
+</html>

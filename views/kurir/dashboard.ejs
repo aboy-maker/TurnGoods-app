@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <title>Kurir Panel | TurnGoods</title>
+    <style>
+        body { background: #0f172a; color: white; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
+        #btnToggle { transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="p-6">
+    <audio id="notifSound" preload="auto">
+        <source src="/sounds/notification.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="max-w-2xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-xl font-black uppercase tracking-tighter text-indigo-400 italic">Courier <span class="text-white">Panel</span></h1>
+            <a href="/logout" class="text-[10px] font-bold text-red-400 border border-red-400/20 px-4 py-1 rounded-full">Logout</a>
+        </div>
+
+        <button id="btnToggle" class="w-full bg-indigo-600 p-6 rounded-[2.5rem] font-black text-[11px] uppercase tracking-widest shadow-2xl border-b-4 border-indigo-800 mb-10 flex items-center justify-center gap-4">
+            <i id="iconStatus" class="fas fa-power-off"></i>
+            <span id="textStatus">Aktifkan Mode Siaga</span>
+        </button>
+
+        <div class="space-y-6">
+            <% if (returns.length > 0) { %>
+                <% returns.forEach(item => { %>
+                    <div class="glass rounded-[2.5rem] p-8 relative overflow-hidden">
+                        <div class="flex justify-between mb-4">
+                            <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-4 py-1 rounded-full font-black"><%= item.rma_id %></span>
+                            <span class="text-[10px] font-black text-amber-500 uppercase italic"><%= item.status %></span>
+                        </div>
+
+                        <h2 class="text-2xl font-black mb-1"><%= item.product_id %></h2>
+                        <div class="flex gap-3 mb-8 opacity-60">
+                            <i class="fas fa-map-marker-alt text-red-500 text-xs mt-1"></i>
+                            <p class="text-[11px] leading-relaxed"><%= item.pickup_address %></p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <% if (item.status === 'APPROVED') { %>
+                                <form action="/admin/update-status" method="POST">
+                                    <input type="hidden" name="rma_id" value="<%= item.rma_id %>">
+                                    <input type="hidden" name="status" value="PICKING_UP">
+                                    <button class="w-full bg-indigo-600 py-5 rounded-2xl font-black uppercase text-[11px] tracking-widest text-white shadow-xl">Mulai Penjemputan</button>
+                                </form>
+                            <% } else if (item.status === 'PICKING_UP') { %>
+                                <a href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(item.pickup_address) %>" target="_blank" class="w-full bg-white text-slate-900 py-5 rounded-2xl font-black uppercase text-[11px] block text-center shadow-xl">Buka Google Maps</a>
+                                <form action="/admin/update-status" method="POST">
+                                    <input type="hidden" name="rma_id" value="<%= item.rma_id %>">
+                                    <input type="hidden" name="status" value="IN_TRANSIT">
+                                    <button class="w-full bg-amber-500 py-5 rounded-2xl font-black uppercase text-[11px] text-white mt-2 shadow-xl">Paket Diterima</button>
+                                </form>
+                            <% } else if (item.status === 'IN_TRANSIT') { %>
+                                <form action="/admin/update-status" method="POST">
+                                    <input type="hidden" name="rma_id" value="<%= item.rma_id %>">
+                                    <input type="hidden" name="status" value="ARRIVED">
+                                    <button class="w-full bg-emerald-500 py-5 rounded-2xl font-black uppercase text-[11px] text-white shadow-xl shadow-emerald-500/20 italic">Konfirmasi Sampai Gudang</button>
+                                </form>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="text-center py-20 opacity-20">
+                    <i class="fas fa-box-open text-5xl mb-4"></i>
+                    <p class="text-[10px] font-black uppercase tracking-widest">Belum Ada Tugas</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        const btnToggle = document.getElementById('btnToggle');
+        const textStatus = document.getElementById('textStatus');
+        const iconStatus = document.getElementById('iconStatus');
+        const audio = document.getElementById('notifSound');
+        let isSiaga = false;
+        let lastCount = <%= returns.filter(r => r.status === 'APPROVED').length %>;
+
+        btnToggle.onclick = () => {
+            if (!isSiaga) {
+                isSiaga = true;
+                btnToggle.className = "w-full bg-emerald-500 p-6 rounded-[2.5rem] font-black text-[11px] uppercase tracking-widest shadow-2xl border-b-4 border-emerald-700 mb-10 flex items-center justify-center gap-4 animate-pulse text-white";
+                textStatus.innerText = "Mode Siaga: AKTIF (ON)";
+                iconStatus.className = "fas fa-check-circle";
+                
+                // Pancing izin suara
+                audio.play().then(() => { audio.pause(); audio.currentTime = 0; });
+
+                setInterval(() => {
+                    fetch('/api/check-tasks').then(r => r.json()).then(data => {
+                        if (data.count > lastCount) {
+                            audio.play();
+                            Swal.fire({ title: 'TUGAS BARU!', icon: 'info' }).then(() => location.reload());
+                        }
+                    });
+                }, 10000);
+            } else {
+                location.reload(); // Mematikan siaga dengan reload
+            }
+        };
+    </script>
+</body>
+</html>
